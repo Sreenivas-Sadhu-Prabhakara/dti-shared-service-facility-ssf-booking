@@ -57,9 +57,9 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 
 .chip { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: 2px 8px; border-radius: 6px;
   border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
-.chip.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
-.chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
-.chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.chip.ok { color: color-mix(in srgb, var(--ok) 65%, var(--ink)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.chip.bad { color: color-mix(in srgb, var(--bad) 65%, var(--ink)); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.chip.warn { color: color-mix(in srgb, var(--warn) 65%, var(--ink)); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
 .chip.tool { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 45%, var(--line)); }
 
 /* session member lines in the form */
