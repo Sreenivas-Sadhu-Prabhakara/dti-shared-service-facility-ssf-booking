@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>DTI Shared Service Facility Booking &amp; Usage Ledger · Open MSME</title>
+<meta name="description" content="A free, offline booking and usage ledger for a DTI Shared Service Facility: members book machine slots, each session records operator, hours, output and fee, and the tool rolls up utilization, unique beneficiaries and fee collection for any period.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SSF Booking &amp; Usage <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Crafts · Philippines · DTI Shared Service Facility</p>
+    <h1>Booking and usage ledger for a DTI Shared Service Facility</h1>
+    <p class="lede">A shared kiln, loom, dryer or laser cutter serves many member makers, but the bookings live on paper and nobody can say how much the machine was really used. This keeps the bookings, the sessions and the fees in one log, and adds up utilization, unique beneficiaries and fee collection for any period you choose.</p>
+    <div class="who">
+      <span class="pill">Cooperators and association officers</span>
+      <span class="pill reg">DTI SSF Project · usufruct cooperator records</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Bookings.</strong> A member reserves a slot on one machine. A slot that overlaps another live booking on the same machine is refused, and the message names the booking it clashes with. A cancelled booking stays in the log, marked cancelled. A past booking that no session used is counted as a no-show.</p>
+    <p><strong>Sessions.</strong> Each run of a machine records the operator, when it started and ended, and one line per member: what they made, in what unit, and the fee charged. A shared kiln firing is one session with several members on it, so the hours are counted once and each member is counted as a beneficiary. Two sessions cannot overlap on one machine. A fee is always typed, so a free use is a 0 and never a blank someone forgot. The machine's hourly rate can work out a suggested fee, rounded to the nearest centavo with halves rounded up.</p>
+    <p><strong>Fees.</strong> Payments are recorded against one member's line on one session, with the cooperator's receipt number. A payment cannot be more than is owed, and a receipt number is accepted once. Amounts are kept as whole centavos, never as floating point.</p>
+    <p><strong>The report.</strong> For any period it shows hours available, hours used and utilization per machine; unique beneficiaries (and how many are new or returning); fees charged, collected and outstanding; output totals per unit; and what became of the bookings. It downloads as a CSV and prints.</p>
+    <p><strong>Nothing is edited or deleted.</strong> Every entry is appended to one log, and every figure is worked out again from it. A correction is a new version of a session that replaces the old one in every figure, with the old one still shown. Each entry carries a SHA-256 hash of its own content and of the entry before it, and the Log check tab names the first entry that no longer matches.</p>
+
+    <h2>How the figures are worked out</h2>
+    <ul>
+      <li><strong>Available hours</strong> come from your own capacity settings for each machine: so many hours on each working day. A change of capacity applies from its own date and never rewrites earlier days. A change dated back over sessions already logged has to be confirmed, because it changes reports already made. Days after today are not counted, so a month in progress is not shown as idle.</li>
+      <li><strong>Hours used</strong> come from logged sessions only, never from bookings. A session that runs past midnight is split between the two days.</li>
+      <li><strong>Utilization</strong> is hours used divided by hours available, to one decimal place. With no available hours it reads n/a, never 0%. Over 100% is shown and explained: it means the capacity is set lower than the machine was really run. Use on a day set as closed is counted and named.</li>
+      <li><strong>Unique beneficiaries</strong> are the different members with a session line that started in the period. Enrolling a name that matches an existing member, once case, spaces and punctuation are ignored, or a phone number already on file, is stopped until you confirm it is a different business. Pairs that look alike are listed beside every report.</li>
+      <li><strong>Fees charged</strong> belong to the day the session started. <strong>Fees collected</strong> belong to the day the payment was made, whatever session it was for. <strong>Outstanding</strong> is what was still owed at the end of the period.</li>
+      <li><strong>Output</strong> is totalled per unit. Totals in different units are never added together.</li>
+    </ul>
+
+    <h2>Worked example (made up)</h2>
+    <p>The figures below are invented to show the arithmetic. They are not from any real facility.</p>
+    <p>A gas kiln is set to 8 hours a day, Monday to Friday, from 1 December 2026, at ₱150 an hour. The report is run for 1 to 31 December on 29 December, so it counts through the 29th: 21 working days × 8 h = <strong>168 h available</strong>.</p>
+    <ul>
+      <li>21 Dec, 08:00–13:30 (5 h 30 m), one shared firing: member A, 40 pcs, flat fee ₱600; member B, 25 pcs, ₱225.</li>
+      <li>23 Dec, 09:00–11:00 (2 h), member B, 10 pcs, at the rate: ₱150 × 2 h = ₱300.</li>
+      <li>Member A pays ₱600 on 21 Dec.</li>
+    </ul>
+    <p>Hours used 7 h 30 m. Utilization 7.5 ÷ 168 = 4.46%, shown as <strong>4.5%</strong>. Unique beneficiaries <strong>2</strong>. Fees charged ₱600 + ₱225 + ₱300 = <strong>₱1,125.00</strong>; collected <strong>₱600.00</strong>; outstanding <strong>₱525.00</strong>. Output 75 pcs.</p>
+    <p>If the 23 December session is later corrected to end at 11:30 with a fee of ₱375, the original stays in the log, and the report becomes 8 ÷ 168 = 4.8%, with ₱1,200.00 charged.</p>
+
+    <h2>The report layout is this tool's own</h2>
+    <p>DTI's cooperators send a periodic status report to the provincial office. This tool could not find a published DTI template for it, so <strong>the report and the CSV use this tool's own working layout</strong>, which says so on every copy. Copy the figures into the format your DTI provincial office gives you, and check them against it before you submit. DTI regional news describes the monthly SSF status report as including jobs generated, sales, and the MSMEs and other clients assisted. This tool covers machine use, beneficiaries and fees. It does not record the members' own sales or the jobs they created.</p>
+
+    <h2>Rules and sources</h2>
+    <p>Checked on 29 December 2026. The DTI pages named below did not open from this machine, so their content was read only through search-engine summaries and is marked unverified in the README.</p>
+    <ul>
+      <li>The DTI Shared Service Facilities Project lends machines to a cooperator under a usufruct agreement, for use by MSME beneficiaries; the cooperator operates and maintains them. Source: DTI SSF FAQ (unverified, as above).</li>
+      <li>The MSME may pay a fee set by the cooperator for each use. The tool therefore has no fee rate of its own: every rate and fee is yours. Source: DTI SSF FAQ (unverified, as above).</li>
+      <li>DTI Memorandum Order No. 13-1627, s. 2013 (processing, evaluation, approval and monitoring of SSF projects) and No. 15-58, s. 2015 are listed by DTI. This tool did not read them and applies no rule from them.</li>
+    </ul>
+
+    <h2>Related tools</h2>
+    <p>Other Open MSME tools for craft makers, which this one does not repeat: <a href="https://sreenivas-sadhu-prabhakara.github.io/artisan-payment-wage-ledger/">Artisan Payment &amp; Wage Ledger</a> for paying the people who work at the facility, <a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a> for pricing what comes out of it, and <a href="https://sreenivas-sadhu-prabhakara.github.io/raw-material-group-buy-coordinator/">Raw-Material Group-Buy Coordinator</a> for buying clay, yarn or fuel together.</p>
+
+    <h2>Install and run</h2>
+    <p>You need Go 1.25 or later. Nothing else.</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/dti-shared-service-facility-ssf-booking
+cd dti-shared-service-facility-ssf-booking
+go build .
+./dti-shared-service-facility-ssf-booking -addr 127.0.0.1:8080 -data ./ssf-ledger-data.json</code></pre>
+    <p>Open <code>http://127.0.0.1:8080</code>. Start with Machines, then Members. The data file is plain JSON. Keep it in a folder only the officers use, and back it up. An empty, cut-off or foreign data file is refused with what to do, never opened as an empty ledger. A file whose hash chain is broken opens read-only.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not file anything with DTI, and it does not make a facility compliant with its usufruct agreement.</li>
+      <li>It has no holiday or breakdown calendar. A working day the facility was shut still counts as available unless you change the capacity for it.</li>
+      <li>It does not split a shared fee for you; you type each member's share.</li>
+      <li>It runs on one computer. There is no sync between devices.</li>
+      <li>It does not record members' sales, jobs created or sex-disaggregated counts.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. Free and open source (MIT).</span>
+    <span>The tool makes no network connection.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

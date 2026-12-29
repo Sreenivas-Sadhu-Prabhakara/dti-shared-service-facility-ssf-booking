@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>SSF Booking &amp; Usage Ledger · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SSF Booking &amp; Usage <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your ledger is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Crafts · Philippines · DTI Shared Service Facility</p>
+    <h1>Shared Service Facility booking and usage ledger</h1>
+    <p class="lede">Members book the kiln, loom, dryer or cutter. Every session records who ran it, for how long, what came out and what was charged. The report adds up utilization, unique beneficiaries and fees for any period, from the log itself.</p>
+    <div class="who">
+      <span class="pill">Cooperators and association officers</span>
+      <span class="pill reg">DTI SSF Project · usufruct cooperator records</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="banner bad" id="broken" role="alert" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="book" aria-pressed="true">Bookings</button>
+    <button type="button" data-tab="session" aria-pressed="false">Log a session</button>
+    <button type="button" data-tab="sessions" aria-pressed="false">Sessions</button>
+    <button type="button" data-tab="fees" aria-pressed="false">Fees</button>
+    <button type="button" data-tab="report" aria-pressed="false">Report</button>
+    <button type="button" data-tab="members" aria-pressed="false">Members</button>
+    <button type="button" data-tab="machines" aria-pressed="false">Machines</button>
+    <button type="button" data-tab="log" aria-pressed="false">Log check</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── bookings ───────── -->
+  <section class="card panel" id="panel-book">
+    <h2>Book a machine</h2>
+    <p class="empty" id="book-needs" hidden>Add a machine under <strong>Machines</strong> and a member under <strong>Members</strong> first.</p>
+    <form id="book-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="b-machine">Machine</label><select id="b-machine" required></select></div>
+        <div class="field"><label for="b-member">Member</label><select id="b-member" required></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="b-start">From</label><div class="inp"><input type="datetime-local" id="b-start" required></div></div>
+        <div class="field"><label for="b-end">To</label><div class="inp"><input type="datetime-local" id="b-end" required></div></div>
+      </div>
+      <div class="field"><label for="b-note">Note <span class="hint">optional, e.g. "glaze firing, 40 pieces"</span></label><div class="inp"><input type="text" id="b-note" maxlength="200"></div></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Book this slot</button></div>
+    </form>
+    <p class="note">A slot that overlaps another live booking on the same machine is refused, with the booking it clashes with named. Cancelling keeps the booking in the log, marked cancelled.</p>
+
+    <h3 class="sub">Bookings on a day</h3>
+    <div class="field narrow"><label for="b-day">Day</label><div class="inp"><input type="date" id="b-day"></div></div>
+    <div id="book-day"></div>
+
+    <h3 class="sub">Coming up and not yet used</h3>
+    <div id="book-ahead"></div>
+  </section>
+
+  <!-- ───────── log a session ───────── -->
+  <section class="card panel" id="panel-session" hidden>
+    <h2 id="s-title">Log a session</h2>
+    <p class="banner" id="s-fixing" hidden></p>
+    <form id="session-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="s-machine">Machine</label><select id="s-machine" required></select></div>
+        <div class="field"><label for="s-booking">Booking it used <span class="hint">or walk-in</span></label><select id="s-booking"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="s-start">Started</label><div class="inp"><input type="datetime-local" id="s-start" required></div></div>
+        <div class="field"><label for="s-end">Ended</label><div class="inp"><input type="datetime-local" id="s-end" required></div></div>
+      </div>
+      <p class="hint" id="s-length"></p>
+      <div class="field"><label for="s-operator">Operator <span class="hint">who ran the machine</span></label><div class="inp"><input type="text" id="s-operator" required maxlength="80"></div></div>
+
+      <h3 class="sub">Who used it</h3>
+      <p class="hint">One line per member. A shared kiln firing is one session with a line for each member whose pieces were in it, so the hours are counted once.</p>
+      <div id="s-lines"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="s-addline">Add another member</button>
+        <button class="btn ghost" type="button" id="s-rate">Work out the fee from the machine's rate</button>
+      </div>
+      <p class="hint" id="s-rate-note" aria-live="polite"></p>
+
+      <div class="field"><label for="s-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="s-note" maxlength="200"></div></div>
+      <div class="field" id="s-reason-field" hidden><label for="s-reason">Why is this being corrected?</label><div class="inp"><input type="text" id="s-reason" maxlength="200"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="s-save">Save session</button>
+        <button class="btn ghost" type="button" id="s-cancelfix" hidden>Stop correcting</button>
+      </div>
+    </form>
+    <p class="note">Log a session after it has run. A session cannot overlap another on the same machine, cannot end after the moment you save it (an hour's grace for rounding), and cannot start before the machine's in-service date. A fee is always typed: write 0 for free use, so "no fee" is never a blank someone forgot.</p>
+  </section>
+
+  <!-- ───────── sessions ───────── -->
+  <section class="card panel" id="panel-sessions" hidden>
+    <h2>Sessions, newest first</h2>
+    <p class="hint">Nothing here is edited or deleted. A correction is a new version that replaces the old one in every figure; the old one stays visible under it. A void takes a session out of every figure and keeps it here, struck through.</p>
+    <div id="session-list"></div>
+  </section>
+
+  <!-- ───────── fees ───────── -->
+  <section class="card panel" id="panel-fees" hidden>
+    <h2>Usage fees</h2>
+    <div class="counts" id="fee-counts"></div>
+    <h3 class="sub">Still owed</h3>
+    <div id="owing"></div>
+
+    <h3 class="sub">Record a payment</h3>
+    <form id="pay-form" autocomplete="off">
+      <div class="field"><label for="p-line">Session and member</label><select id="p-line" required></select></div>
+      <div class="row3">
+        <div class="field"><label for="p-amount">Amount (₱)</label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="p-amount" inputmode="decimal" required placeholder="0.00"></div></div>
+        <div class="field"><label for="p-date">Date paid <span class="hint">blank = today</span></label><div class="inp"><input type="date" id="p-date"></div></div>
+        <div class="field"><label for="p-receipt">Receipt no.</label><div class="inp"><input type="text" id="p-receipt" required maxlength="40"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record payment</button></div>
+    </form>
+    <p class="note">Amounts are in pesos and kept to the centavo as whole numbers, never as floating point. A comma is read only as a thousands separator: 1,250.50 is one thousand two hundred fifty pesos and fifty centavos, and 80,50 is refused. A payment cannot be more than what is owed on that line, and a receipt number is accepted once.</p>
+
+    <h3 class="sub">Payments recorded</h3>
+    <div id="payments"></div>
+  </section>
+
+  <!-- ───────── report ───────── -->
+  <section class="card panel" id="panel-report" hidden>
+    <h2>Utilization, beneficiaries and fee collection</h2>
+    <div class="seg presets" id="r-presets">
+      <button type="button" data-preset="this-month" aria-pressed="false">This month</button>
+      <button type="button" data-preset="last-month" aria-pressed="false">Last month</button>
+      <button type="button" data-preset="this-quarter" aria-pressed="false">This quarter</button>
+      <button type="button" data-preset="last-quarter" aria-pressed="false">Last quarter</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="r-from">From</label><div class="inp"><input type="date" id="r-from"></div></div>
+      <div class="field"><label for="r-to">To</label><div class="inp"><input type="date" id="r-to"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="r-run">Make the report</button>
+      <a class="btn ghost" id="r-csv" href="api/report.csv">Download CSV</a>
+      <button class="btn ghost" type="button" id="r-print">Print</button>
+    </div>
+    <p class="note strong" id="r-notice"></p>
+    <div id="r-body"></div>
+  </section>
+
+  <!-- ───────── members ───────── -->
+  <section class="card panel" id="panel-members" hidden>
+    <h2 id="m-title">Enrol a member</h2>
+    <form id="member-form" autocomplete="off">
+      <input type="hidden" id="m-id">
+      <div class="row2">
+        <div class="field"><label for="m-name">Business name</label><div class="inp"><input type="text" id="m-name" required maxlength="120"></div></div>
+        <div class="field"><label for="m-contact">Contact person</label><div class="inp"><input type="text" id="m-contact" maxlength="120"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-phone">Phone</label><div class="inp"><input type="text" id="m-phone" inputmode="tel" maxlength="30"></div></div>
+        <div class="field"><label for="m-place">Barangay or town</label><div class="inp"><input type="text" id="m-place" maxlength="80"></div></div>
+        <div class="field"><label for="m-joined">Joined <span class="hint">blank = today</span></label><div class="inp"><input type="date" id="m-joined"></div></div>
+      </div>
+      <div class="field" id="m-reason-field" hidden><label for="m-reason">Why is this being corrected?</label><div class="inp"><input type="text" id="m-reason" maxlength="200"></div></div>
+      <div class="lookalike" id="m-lookalike" hidden>
+        <p id="m-lookalike-text"></p>
+        <label class="check"><input type="checkbox" id="m-sameok"> This is a different business; enrol it anyway</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="m-save">Enrol member</button>
+        <button class="btn ghost" type="button" id="m-cancelfix" hidden>Stop correcting</button>
+      </div>
+    </form>
+    <p class="note">The beneficiary count is the number of different members who used a machine. A business entered twice under two spellings would be counted twice, so a name that matches an enrolled member once case, spaces and punctuation are ignored, or a phone number already on file, is stopped until you say it is a different business. Pairs that look alike stay listed beside every report.</p>
+    <h3 class="sub">Members</h3>
+    <div id="member-list"></div>
+  </section>
+
+  <!-- ───────── machines ───────── -->
+  <section class="card panel" id="panel-machines" hidden>
+    <h2 id="e-title">Put a machine in service</h2>
+    <form id="machine-form" autocomplete="off">
+      <input type="hidden" id="e-id">
+      <div class="row2">
+        <div class="field"><label for="e-name">Name <span class="hint">one record per machine: Kiln 1, Kiln 2</span></label><div class="inp"><input type="text" id="e-name" required maxlength="80"></div></div>
+        <div class="field"><label for="e-from">Applies from <span class="hint">blank = today</span></label><div class="inp"><input type="date" id="e-from"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="e-hours">Hours available on each working day</label><div class="inp has-suf"><input type="text" id="e-hours" inputmode="decimal" required placeholder="e.g. 8"><span class="suf">h</span></div></div>
+        <div class="field"><label for="e-rate">Usage rate per hour <span class="hint">blank if you charge another way</span></label><div class="inp has-pre"><span class="pre">₱</span><input type="text" id="e-rate" inputmode="decimal" placeholder="0.00"></div></div>
+      </div>
+      <fieldset class="days">
+        <legend>Working days</legend>
+        <label class="check"><input type="checkbox" name="e-day" value="1"> Mon</label>
+        <label class="check"><input type="checkbox" name="e-day" value="2"> Tue</label>
+        <label class="check"><input type="checkbox" name="e-day" value="3"> Wed</label>
+        <label class="check"><input type="checkbox" name="e-day" value="4"> Thu</label>
+        <label class="check"><input type="checkbox" name="e-day" value="5"> Fri</label>
+        <label class="check"><input type="checkbox" name="e-day" value="6"> Sat</label>
+        <label class="check"><input type="checkbox" name="e-day" value="0"> Sun</label>
+      </fieldset>
+      <div class="field"><label for="e-note">Note <span class="hint">optional, e.g. the property number on the usufruct inventory</span></label><div class="inp"><input type="text" id="e-note" maxlength="200"></div></div>
+      <div class="field" id="e-reason-field" hidden><label for="e-reason">Why is the capacity or rate changing?</label><div class="inp"><input type="text" id="e-reason" maxlength="200"></div></div>
+      <label class="check" id="e-backdate-field" hidden><input type="checkbox" id="e-backdate"> I know this changes past days</label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="e-save">Put in service</button>
+        <button class="btn ghost" type="button" id="e-cancelfix" hidden>Stop changing</button>
+      </div>
+    </form>
+    <p class="note">Utilization is hours used divided by the hours these settings make available. The settings are yours: the tool has no DTI capacity figure for any machine. A change applies from its own date onward and never rewrites earlier days; a change dated back over sessions already logged needs a tick, because it changes reports already made.</p>
+    <h3 class="sub">Machines</h3>
+    <div id="machine-list"></div>
+  </section>
+
+  <!-- ───────── log check ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Is the log as it was written?</h2>
+    <p>Every entry carries a SHA-256 hash of its own content and of the entry before it. Changing, removing or reordering any entry in the data file breaks the chain at that entry. Checking re-walks the whole chain.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="v-run">Check the chain now</button></div>
+    <div id="v-out" aria-live="polite"></div>
+    <dl class="facts" id="v-facts"></dl>
+    <p class="note">The hash chain shows that the file was changed after it was written. It cannot stop someone with the file from rewriting all of it with new hashes: print the log head on each report you submit, so the figures can later be matched to this file. The data file is plain JSON readable by anyone who can open your user account's files; keep it in a folder only the officers use, and back it up.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. Free and open source (MIT).</span>
+    <span>Nothing leaves this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# the built binary
+/dti-shared-service-facility-ssf-booking
+/dti-shared-service-facility-ssf-booking.exe
+
+# the ledger — members' names and phone numbers, never commit it
+*-data.json
+*-data.json.tmp-*
+ssf-report-*.csv
+
+# scratch and test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
