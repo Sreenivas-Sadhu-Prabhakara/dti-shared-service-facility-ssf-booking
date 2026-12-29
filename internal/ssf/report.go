@@ -275,6 +275,15 @@ func (l *Ledger) Report(from, to string, now time.Time) (Report, error) {
 	sort.Slice(r.People, func(i, j int) bool { return r.People[i].ID < r.People[j].ID })
 	r.Unique = len(r.People)
 	r.Cumulative = len(cumulative)
+	logStart := ""
+	for _, d := range first {
+		if logStart == "" || d < logStart {
+			logStart = d
+		}
+	}
+	if r.NewCount > 0 && logStart >= from {
+		r.Warnings = append(r.Warnings, fmt.Sprintf("The first session in this log is on %s. Use before then, such as on paper, is not in the log, so a member who used the facility before %s is counted here as new, and the count to date starts on %s. Check the new beneficiaries against your earlier records before you report them.", logStart, logStart, logStart))
+	}
 
 	nowWall := wall(now)
 	for _, id := range l.order["B"] {
@@ -407,7 +416,8 @@ func safeCell(s string) string {
 	if s != "" && (s[0] == '=' || s[0] == '+' || s[0] == '@' || s[0] == '\t' || s[0] == '\r') {
 		return "'" + s
 	}
-	if len(s) > 1 && s[0] == '-' && (s[1] < '0' || s[1] > '9') {
+	// Any leading '-': "-2+3+cmd|..." also runs as a formula, and this CSV never writes a negative number.
+	if s != "" && s[0] == '-' {
 		return "'" + s
 	}
 	return s

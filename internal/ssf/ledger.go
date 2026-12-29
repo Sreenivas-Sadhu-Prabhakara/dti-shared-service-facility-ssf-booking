@@ -38,6 +38,8 @@ type BookingState struct {
 	Seq       int       `json:"seq"`
 	Recorded  time.Time `json:"recorded"`
 	Cancelled *Stamp    `json:"cancelled,omitempty"`
+
+	start, end time.Time // parsed once at apply, so a clash check need not parse every booking again
 }
 
 // SessionVersion is one recorded version of a session.
@@ -53,6 +55,8 @@ type SessionState struct {
 	Current SessionVersion   `json:"current"`
 	History []SessionVersion `json:"history"` // oldest first, the current one last
 	Voided  *Stamp           `json:"voided,omitempty"`
+
+	start, end time.Time // the current version's span, parsed once at apply
 }
 
 // PaymentState is a payment and whether it was voided.

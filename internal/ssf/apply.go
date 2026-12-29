@@ -129,8 +129,7 @@ func (l *Ledger) bookingClash(b Booking) string {
 		if o.ID == b.ID || o.Cancelled != nil || o.Equipment != b.Equipment {
 			continue
 		}
-		os, oe, _ := span(o.Start, o.End)
-		if s.Before(oe) && os.Before(e) {
+		if s.Before(o.end) && o.start.Before(e) {
 			name := o.Member
 			if m, ok := l.members[o.Member]; ok {
 				name = m.Name
@@ -158,13 +157,14 @@ func (l *Ledger) applyBooking(e Entry) error {
 	if _, ok := l.members[b.Member]; !ok {
 		return fmt.Errorf("there is no member %q", b.Member)
 	}
-	if _, _, err := span(b.Start, b.End); err != nil {
+	start, end, err := span(b.Start, b.End)
+	if err != nil {
 		return fmt.Errorf("booking: %w", err)
 	}
 	if c := l.bookingClash(*b); c != "" {
 		return fmt.Errorf("that slot clashes: %s", c)
 	}
-	l.bookings[b.ID] = &BookingState{Booking: *b, Seq: e.Seq, Recorded: e.Recorded}
+	l.bookings[b.ID] = &BookingState{Booking: *b, Seq: e.Seq, Recorded: e.Recorded, start: start, end: end}
 	l.remember("B", b.ID)
 	return nil
 }
@@ -256,8 +256,7 @@ func (l *Ledger) checkSession(s *Session, recorded time.Time) error {
 		if o.Current.ID == s.ID || o.Voided != nil || o.Current.Equipment != s.Equipment {
 			continue
 		}
-		os, oe, _ := span(o.Current.Start, o.Current.End)
-		if start.Before(oe) && os.Before(end) {
+		if start.Before(o.end) && o.start.Before(end) {
 			return fmt.Errorf("machine %s was already logged as running %s to %s in session %s; one machine runs one session at a time (put several members on one session for a shared run)", s.Equipment, o.Current.Start, o.Current.End, o.Current.ID)
 		}
 	}
@@ -316,12 +315,14 @@ func (l *Ledger) applySession(e Entry) error {
 		}
 	}
 	v := SessionVersion{Session: *s, Seq: e.Seq, Recorded: e.Recorded, Reason: e.Reason}
+	start, end, _ := span(s.Start, s.End) // checked above
 	if exists {
 		old.Current = v
 		old.History = append(old.History, v)
+		old.start, old.end = start, end
 		return nil
 	}
-	l.sessions[s.ID] = &SessionState{Current: v, History: []SessionVersion{v}}
+	l.sessions[s.ID] = &SessionState{Current: v, History: []SessionVersion{v}, start: start, end: end}
 	l.remember("S", s.ID)
 	return nil
 }

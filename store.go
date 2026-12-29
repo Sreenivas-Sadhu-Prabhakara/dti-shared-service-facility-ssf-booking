@@ -58,6 +58,10 @@ func OpenStore(path string) (*Store, error) {
 	if file.Format != fileFormat {
 		return nil, fmt.Errorf("the data file %s is not a Shared Service Facility ledger file (format %q); point -data at the right file", absolute, file.Format)
 	}
+	// The tool never saves a ledger with no entries, so an empty list means the file was emptied by hand.
+	if len(file.Entries) == 0 {
+		return nil, fmt.Errorf("the data file %s holds no entries, which this tool never saves; put your backup copy in its place, or delete the file to start a new ledger", absolute)
+	}
 	d, err := ssf.Replay(file.Entries)
 	if err != nil {
 		return nil, fmt.Errorf("the data file %s is damaged: %w; put your backup copy in its place", absolute, err)

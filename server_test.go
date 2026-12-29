@@ -121,9 +121,11 @@ func TestForeignPagesAreRefused(t *testing.T) {
 func TestDamagedFilesAreRefusedNotOpenedEmpty(t *testing.T) {
 	dir := t.TempDir()
 	cases := map[string]string{
-		"empty":   "",
-		"cut off": `{"format":"dti-ssf-ledger/v1","entries":[{"v":"ssf-ledger-entry-v1","seq":1`,
-		"foreign": `{"format":"something-else","entries":[]}`,
+		"empty":      "",
+		"cut off":    `{"format":"dti-ssf-ledger/v1","entries":[{"v":"ssf-ledger-entry-v1","seq":1`,
+		"foreign":    `{"format":"something-else","entries":[]}`,
+		"no entries": `{"format":"dti-ssf-ledger/v1","entries":[]}`,
+		"no list":    `{"format":"dti-ssf-ledger/v1"}`,
 	}
 	for name, content := range cases {
 		path := filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".json")

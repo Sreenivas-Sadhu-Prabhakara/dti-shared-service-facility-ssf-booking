@@ -483,3 +483,47 @@ func TestReportCSVCarriesTheNoticeAndEscapesFormulas(t *testing.T) {
 		t.Fatalf("20 minutes should print as 0.33 hours:\n%s", out)
 	}
 }
+
+// ---------- found in review ----------
+
+func TestCSVEscapesEveryLeadingMinus(t *testing.T) {
+	l := facility(t)
+	must(t)(l.AddMember(MemberInput{Name: "-2+3+cmd|' /C calc'!A0"}, at("2026-12-07T08:00")))
+	must(t)(l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-07T08:00", End: "2026-12-07T09:00", Lines: []LineInput{line("M-003", "1", "pcs", "50")}}, at("2026-12-07T11:00")))
+	r, _ := l.Report("2026-12-07", "2026-12-07", at("2026-12-08T09:00"))
+	var buf bytes.Buffer
+	if err := r.WriteCSV(&buf); err != nil {
+		t.Fatal(err)
+	}
+	if out := buf.String(); strings.Contains(out, ",-2+3") || !strings.Contains(out, "'-2+3") {
+		t.Fatalf("a cell starting -2+3 runs as a formula in a spreadsheet:\n%s", out)
+	}
+}
+
+func TestNewBeneficiariesWarnWhenTheLogStartsInThePeriod(t *testing.T) {
+	l := facility(t)
+	must(t)(l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-02T08:00", End: "2026-12-02T09:00", Lines: []LineInput{line("M-001", "1", "pcs", "150")}}, at("2026-12-02T10:00")))
+	must(t)(l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-08T08:00", End: "2026-12-08T09:00", Lines: []LineInput{line("M-002", "1", "pcs", "150")}}, at("2026-12-08T10:00")))
+	// The first month of the log: both members read as new, though they may have used the kiln on paper before.
+	r, _ := l.Report("2026-12-01", "2026-12-31", at("2026-12-20T09:00"))
+	if r.NewCount != 2 || !strings.Contains(strings.Join(r.Warnings, " "), "first session in this log is on 2026-12-02") {
+		t.Fatalf("new %d, warnings %v", r.NewCount, r.Warnings)
+	}
+	// A later period: M-002 is new against a log that already ran before it, so no warning.
+	r, _ = l.Report("2026-12-07", "2026-12-13", at("2026-12-20T09:00"))
+	if r.NewCount != 1 || strings.Contains(strings.Join(r.Warnings, " "), "first session in this log") {
+		t.Fatalf("new %d, warnings %v", r.NewCount, r.Warnings)
+	}
+}
+
+func TestCorrectedSessionFreesItsOldSlotAndHoldsTheNewOne(t *testing.T) {
+	l := facility(t)
+	must(t)(l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-07T08:00", End: "2026-12-07T10:00", Lines: []LineInput{line("M-001", "1", "pcs", "0")}}, at("2026-12-07T15:00")))
+	must(t)(l.LogSession(SessionInput{ID: "S-001", Equipment: "E-001", Operator: "Ana", Start: "2026-12-07T12:00", End: "2026-12-07T14:00", Reason: "wrong hours", Lines: []LineInput{line("M-001", "1", "pcs", "0")}}, at("2026-12-07T15:00")))
+	must(t)(l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-07T08:00", End: "2026-12-07T10:00", Lines: []LineInput{line("M-002", "1", "pcs", "0")}}, at("2026-12-07T15:00")))
+	_, err := l.LogSession(SessionInput{Equipment: "E-001", Operator: "Ana", Start: "2026-12-07T13:00", End: "2026-12-07T14:30", Lines: []LineInput{line("M-002", "1", "pcs", "0")}}, at("2026-12-07T15:00"))
+	refuse(t, err, "already logged as running 2026-12-07T12:00")
+	if _, err := Replay(l.Entries); err != nil {
+		t.Fatal(err)
+	}
+}
