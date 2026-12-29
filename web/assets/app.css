@@ -116,3 +116,4 @@ dl.facts dd { margin: 0; font-family: var(--mono); font-size: .8rem; overflow-wr
   #panel-report { display: block !important; }
   table.stack thead { display: table-header-group; }
 }
+.foot p.m0 { margin: 0; }
